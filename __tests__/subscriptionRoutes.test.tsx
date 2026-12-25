@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  Linking,
-  StyleSheet,
-  Text,
-} from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text } from 'react-native';
 import TestRenderer, { act } from 'react-test-renderer';
 import { MovieDetailInfoSections } from '../src/movie/components/MovieDetailInfoSections';
 import { groupSubscriptionProviders } from '../src/movie/streaming/groupSubscriptionProviders';
@@ -171,6 +166,8 @@ test('keeps provider rows visible without gray actions until routing arrives', a
 
   const text = tree!.root.findAllByType(Text).map(node => node.props.children);
   expect(text).toContain('Direct Subscriptions');
+  expect(text).toContain('Buy:');
+  expect(text[text.indexOf('Buy:') + 1]).toBe('(Not available)');
   expect(text.filter(value => value === 'AMC+')).toHaveLength(2);
   expect(text).toContain('Example Subscription');
   expect(text).not.toContain('Watch Now');
@@ -258,4 +255,41 @@ test('keeps provider rows visible without gray actions until routing arrives', a
   expect(open).toHaveBeenCalledWith(
     'https://www.amazon.com/gp/video/storefront/',
   );
+});
+
+test('opens the purchase offer without spinning the same vendor’s rental row', async () => {
+  const amazon = provider(10, 'Amazon Video');
+  (useMovieWatchProvidersQuery as jest.Mock).mockReturnValue({
+    data: { results: { US: { rent: [amazon], buy: [amazon] } } },
+  });
+  let finish!: (response: unknown) => void;
+  globalThis.fetch = jest.fn(
+    () =>
+      new Promise(resolve => {
+        finish = resolve;
+      }),
+  ) as jest.Mock;
+  act(() => {
+    tree = TestRenderer.create(
+      <MovieDetailInfoSections movieId={603} movie={{} as movieType} />,
+    );
+  });
+  const labels = tree!.root
+    .findAllByType(Text)
+    .map(node => node.props.children);
+  expect(labels.indexOf('Buy:')).toBeGreaterThan(labels.indexOf('Rent:'));
+  const links = tree!.root.findAllByType(ScrollFriendlyTapTarget);
+  const buy = links.find(
+    node =>
+      node.props.accessibilityLabel === 'Open purchase options on Amazon Video',
+  )!;
+  act(() => buy.props.onPress());
+  expect(globalThis.fetch).toHaveBeenCalledWith(
+    expect.stringContaining('monetizationType=buy'),
+    expect.anything(),
+  );
+  expect(buy.findAllByType(ActivityIndicator)).toHaveLength(1);
+  expect(tree!.root.findAllByType(ActivityIndicator)).toHaveLength(1);
+  await act(async () => finish({ ok: false, status: 503 }));
+  expect(tree!.root.findAllByType(ActivityIndicator)).toHaveLength(0);
 });

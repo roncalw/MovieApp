@@ -191,6 +191,13 @@ function StreamingSection({
             providers={providers?.rent}
             streamingLaunch={streamingLaunch}
           />
+          <WatchProviderCategory
+            catalog={providerCatalog}
+            label="Buy:"
+            monetizationType="buy"
+            providers={providers?.buy}
+            streamingLaunch={streamingLaunch}
+          />
           {streamingLaunch.message ? (
             <Text
               accessibilityLiveRegion="polite"
@@ -299,7 +306,8 @@ function WatchProviderRows({
         const routeLabel = subscriptionRouteLabel(provider.route);
         const canOpen = provider.route.launchAvailable;
         const isOpening =
-          streamingLaunch.openingProviderId === provider.provider_id;
+          streamingLaunch.openingProviderId === provider.provider_id &&
+          streamingLaunch.openingOfferType === monetizationType;
         const content = (
           <>
             <Image
@@ -344,6 +352,8 @@ function WatchProviderRows({
             accessibilityLabel={
               isOpening
                 ? `Opening ${routeLabel}`
+                : monetizationType === 'buy'
+                ? `Open purchase options on ${routeLabel}`
                 : `Open movie on ${routeLabel}`
             }
             accessibilityRole="link"

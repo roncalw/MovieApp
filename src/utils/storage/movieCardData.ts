@@ -122,8 +122,9 @@ export async function loadMovieCardDataForMovies(
       imdb_rating: cardData.imdb_rating,
       vote_average: cardData.imdb_rating ?? 0,
       available_with_subscription: cardData.available_with_subscription,
-      available_without_rent_or_purchase:
-        cardData.available_without_rent_or_purchase,
+      available_with_ads: cardData.available_with_ads,
+      available_in_theaters: cardData.available_in_theaters,
+      available_to_rent_or_buy: cardData.available_to_rent_or_buy,
     };
   });
 

@@ -27,7 +27,8 @@ export type CloudflareMovieSearchItem = {
   imdb_rating: number | null;
   original_language: string | null;
   available_with_subscription: boolean;
-  available_without_rent_or_purchase: boolean;
+  available_with_ads: boolean;
+  available_to_rent_or_buy: boolean | null;
 };
 
 export type CloudflareMovieSearchResponse = {
@@ -56,10 +57,12 @@ export type CloudflareMovieListImdbRating = {
 };
 
 export type CloudflareMovieCardData = {
+  available_in_theaters: boolean;
   tmdb_id: number;
   imdb_rating: number | null;
   available_with_subscription: boolean;
-  available_without_rent_or_purchase: boolean;
+  available_with_ads: boolean;
+  available_to_rent_or_buy: boolean | null;
 };
 
 export type CloudflareMovieCardDataBatchResponse = {

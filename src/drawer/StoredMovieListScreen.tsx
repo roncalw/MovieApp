@@ -1,3 +1,7 @@
+import {
+  requiresRentOrBuy,
+  requiresTheaterTicket,
+} from '../utils/storage/movieAvailability';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import {
@@ -52,10 +56,13 @@ export function StoredMovieListScreen({
     () =>
       !isFavorites || watchOption === 'Show All'
         ? movies
-        : movies.filter(
-            movie =>
-              movie.available_without_rent_or_purchase ===
-              (watchOption === 'Direct Subscriptions'),
+        : movies.filter(movie =>
+            watchOption === 'Direct Subscriptions'
+              ? movie.available_with_subscription === true ||
+                movie.available_with_ads === true
+              : watchOption === 'In Theaters'
+              ? requiresTheaterTicket(movie)
+              : requiresRentOrBuy(movie),
           ),
     [isFavorites, movies, watchOption],
   );

@@ -10,7 +10,9 @@
 export type MovieCardDisplayData = {
   imdbRating: number | null;
   availableWithSubscription: boolean | null;
-  availableWithoutRentOrPurchase: boolean | null;
+  availableWithAds: boolean | null;
+  availableInTheaters: boolean | null;
+  availableToRentOrBuy: boolean | null;
 };
 
 export type MovieCardDataById = Record<

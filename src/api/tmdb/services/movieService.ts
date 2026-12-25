@@ -569,8 +569,8 @@ function mapCloudflareMovieToMovie(
     vote_average: movie.imdb_rating ?? 0,
     vote_count: 0,
     available_with_subscription: movie.available_with_subscription,
-    available_without_rent_or_purchase:
-      movie.available_without_rent_or_purchase,
+    available_with_ads: movie.available_with_ads,
+    available_to_rent_or_buy: movie.available_to_rent_or_buy,
     genreIds: [],
     budget: 0,
     revenue: 0,
@@ -607,7 +607,7 @@ function mapCloudflareMovieToMovie(
     release certifications.
   - fetchMovieVideos owns trailer metadata.
   - fetchMovieExternalIds owns the IMDb identifier used by the Reviews link.
-  - fetchMovieWatchProviders owns US subscription, ad-supported, and rental data.
+  - fetchMovieWatchProviders returns US subscription, ad-supported, rental, and purchase offers.
 
   Every request below goes directly to api.themoviedb.org through tmdbClient.
   None of these functions uses the MovieApp Cloudflare Worker.

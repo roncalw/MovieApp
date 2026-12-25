@@ -46,8 +46,9 @@ export function useTitleSearchCardData(titleSearchMovies: movieType[]) {
         vote_average: cardData?.imdbRating ?? 0,
         available_with_subscription:
           cardData?.availableWithSubscription ?? null,
-        available_without_rent_or_purchase:
-          cardData?.availableWithoutRentOrPurchase ?? null,
+        available_with_ads: cardData?.availableWithAds ?? null,
+        available_in_theaters: cardData?.availableInTheaters ?? null,
+        available_to_rent_or_buy: cardData?.availableToRentOrBuy ?? null,
       };
     });
   }, [movieCardDataById, titleSearchMovies]);
@@ -122,8 +123,9 @@ async function loadTitleSearchCardData(
             {
               imdbRating: cardData.imdb_rating,
               availableWithSubscription: cardData.available_with_subscription,
-              availableWithoutRentOrPurchase:
-                cardData.available_without_rent_or_purchase,
+              availableWithAds: cardData.available_with_ads,
+              availableInTheaters: cardData.available_in_theaters,
+              availableToRentOrBuy: cardData.available_to_rent_or_buy,
             },
           ] as const;
         } catch {
@@ -132,7 +134,9 @@ async function loadTitleSearchCardData(
             {
               imdbRating: null,
               availableWithSubscription: null,
-              availableWithoutRentOrPurchase: null,
+              availableWithAds: null,
+              availableInTheaters: null,
+              availableToRentOrBuy: null,
             },
           ] as const;
         }

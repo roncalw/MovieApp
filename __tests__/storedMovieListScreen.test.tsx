@@ -41,7 +41,8 @@ jest.mock('../src/utils/storage/movieUserListsStorage', () => ({
     (typeof storedMovie.imdb_rating === 'number' ||
       storedMovie.imdb_rating === null) &&
     typeof storedMovie.available_with_subscription === 'boolean' &&
-    typeof storedMovie.available_without_rent_or_purchase === 'boolean',
+    typeof storedMovie.available_with_ads === 'boolean' &&
+    typeof storedMovie.available_to_rent_or_buy === 'boolean',
   storedMovieToMovieType: (storedMovie: movieType) => storedMovie,
 }));
 
@@ -106,7 +107,8 @@ function movie(id: number, imdbRating = 7) {
     vote_average: imdbRating,
     imdb_rating: imdbRating,
     available_with_subscription: true,
-    available_without_rent_or_purchase: true,
+    available_with_ads: false,
+    available_to_rent_or_buy: false,
   } as movieType;
 }
 
@@ -237,7 +239,8 @@ describe('StoredMovieListScreen focus synchronization', () => {
       ...movie(2, 8),
       imdb_rating: undefined,
       available_with_subscription: undefined,
-      available_without_rent_or_purchase: undefined,
+      available_with_ads: undefined,
+      available_to_rent_or_buy: undefined,
     };
     jest
       .mocked(getStoredMovieListData)
@@ -390,12 +393,38 @@ describe('StoredMovieListScreen focus synchronization', () => {
 });
 
 test('Favorites filters availability without changing storage and resets on return', async () => {
-  const streaming = movie(1);
-  const purchase = { ...movie(2), available_without_rent_or_purchase: false };
-  const unknown = { ...movie(3), available_without_rent_or_purchase: null };
-  jest
-    .mocked(getStoredMovieListData)
-    .mockResolvedValue(storedData([streaming, purchase, unknown]));
+  const streaming = { ...movie(1), available_in_theaters: true };
+  const purchase = {
+    ...movie(2),
+    available_with_subscription: false,
+    available_with_ads: false,
+    available_to_rent_or_buy: true,
+  };
+  const unknown = {
+    ...movie(3),
+    available_with_subscription: null,
+    available_with_ads: null,
+    available_to_rent_or_buy: null,
+  };
+  jest.mocked(getStoredMovieListData).mockResolvedValue(
+    storedData([
+      streaming,
+      purchase,
+      unknown,
+      {
+        ...purchase,
+        id: 4,
+        available_to_rent_or_buy: false,
+        available_in_theaters: true,
+      },
+      {
+        ...purchase,
+        id: 5,
+        available_with_ads: true,
+        available_in_theaters: true,
+      },
+    ]),
+  );
   jest
     .mocked(loadMovieCardDataForMovies)
     .mockImplementation(async movies => movies);
@@ -416,35 +445,46 @@ test('Favorites filters availability without changing storage and resets on retu
     component.root
       .findByProps({ testID: 'stored-movie-results' })
       .props.movies.map((item: movieType) => item.id);
-  expect(visibleIds()).toEqual([1, 2, 3]);
+  expect(visibleIds()).toEqual([1, 2, 3, 4, 5]);
   act(() =>
     component.root
       .findByType(FavoritesWatchOptions)
-      .props.onChange('Rent, Buy, or Not Showing'),
+      .props.onChange('Rent or Buy'),
   );
   expect(visibleIds()).toEqual([2]);
   act(() =>
     component.root
       .findByType(FavoritesWatchOptions)
+      .props.onChange('In Theaters'),
+  );
+  expect(visibleIds()).toEqual([4]);
+  act(() =>
+    component.root
+      .findByType(FavoritesWatchOptions)
       .props.onChange('Direct Subscriptions'),
   );
-  expect(visibleIds()).toEqual([1]);
+  expect(visibleIds()).toEqual([1, 5]);
   expect(saveRefreshedStoredMovieList).not.toHaveBeenCalled();
   act(() => cleanup?.());
   await runCurrentFocusEffect();
   expect(component.root.findByType(FavoritesWatchOptions).props.value).toBe(
     'Show All',
   );
-  expect(visibleIds()).toEqual([1, 2, 3]);
+  expect(visibleIds()).toEqual([1, 2, 3, 4, 5]);
   act(() => component.unmount());
 });
 
-test.each(['Rent, Buy, or Not Showing', 'Direct Subscriptions'] as const)(
+test.each(['Rent or Buy', 'Direct Subscriptions'] as const)(
   'pull-to-refresh resets %s before the refresh finishes',
   async option => {
     const savedMovies = [
       movie(1),
-      { ...movie(2), available_without_rent_or_purchase: false },
+      {
+        ...movie(2),
+        available_with_subscription: false,
+        available_with_ads: false,
+        available_to_rent_or_buy: true,
+      },
     ];
     jest
       .mocked(getStoredMovieListData)
@@ -502,7 +542,12 @@ test.each(['Rent, Buy, or Not Showing', 'Direct Subscriptions'] as const)(
 test('returning from Movie Detail preserves the Favorites filter and visible list', async () => {
   const savedMovies = [
     movie(1),
-    { ...movie(2), available_without_rent_or_purchase: false },
+    {
+      ...movie(2),
+      available_with_subscription: false,
+      available_with_ads: false,
+      available_to_rent_or_buy: true,
+    },
   ];
   jest
     .mocked(getStoredMovieListData)

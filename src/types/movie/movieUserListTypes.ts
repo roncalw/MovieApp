@@ -27,7 +27,9 @@ export type StoredMovieListItem = {
   vote_count: number;
   imdb_rating?: number | null;
   available_with_subscription?: boolean | null;
-  available_without_rent_or_purchase?: boolean | null;
+  available_with_ads?: boolean | null;
+  available_in_theaters?: boolean | null;
+  available_to_rent_or_buy?: boolean | null;
 };
 
 /**

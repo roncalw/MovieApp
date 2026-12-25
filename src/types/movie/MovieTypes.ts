@@ -91,6 +91,7 @@ export type streamTypes = {
   ads?: movieWatchProviderType[];
   flatrate?: movieWatchProviderType[];
   rent?: movieWatchProviderType[];
+  buy?: movieWatchProviderType[];
 };
 
 export type movieWatchProvidersType = {
@@ -302,14 +303,9 @@ export type movieType = {
    * not have a dependable answer.
    */
   available_with_subscription?: boolean | null;
-  /**
-   * False means Cloudflare confirmed that the movie has neither a current US
-   * subscription provider nor an ad-supported stream. The poster card uses
-   * only this broader answer for the rent-or-purchase shopping-bag badge.
-   * Favorites and Seen persist the daily answer. Null or undefined means the
-   * app does not have a dependable answer and must not display the badge.
-   */
-  available_without_rent_or_purchase?: boolean | null;
+  available_with_ads?: boolean | null;
+  available_in_theaters?: boolean | null;
+  available_to_rent_or_buy?: boolean | null;
   genreIds: number[];
   budget: number;
   revenue: number;

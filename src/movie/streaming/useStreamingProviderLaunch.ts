@@ -13,9 +13,10 @@ export function useStreamingProviderLaunch(movieId: number, region: string) {
   const isFocused = useIsFocused();
   const focused = useRef(isFocused);
   const activeRequest = useRef<AbortController | null>(null);
-  const [openingProviderId, setOpeningProviderId] = useState<number | null>(
-    null,
-  );
+  const [openingOffer, setOpeningOffer] = useState<{
+    providerId: number;
+    monetizationType: WatchMonetizationType;
+  } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function useStreamingProviderLaunch(movieId: number, region: string) {
     if (!isFocused) {
       activeRequest.current?.abort();
       activeRequest.current = null;
-      setOpeningProviderId(null);
+      setOpeningOffer(null);
       setMessage(null);
     }
   }, [isFocused]);
@@ -48,7 +49,7 @@ export function useStreamingProviderLaunch(movieId: number, region: string) {
       const providerName = subscriptionRouteLabel(route);
       const controller = new AbortController();
       activeRequest.current = controller;
-      setOpeningProviderId(providerId);
+      setOpeningOffer({ providerId, monetizationType });
       setMessage(null);
       try {
         const result = await fetchStreamingLink(
@@ -109,12 +110,17 @@ export function useStreamingProviderLaunch(movieId: number, region: string) {
       } finally {
         if (activeRequest.current === controller) {
           activeRequest.current = null;
-          if (focused.current) setOpeningProviderId(null);
+          if (focused.current) setOpeningOffer(null);
         }
       }
     },
     [movieId, region],
   );
 
-  return { openingProviderId, message, openProvider };
+  return {
+    openingProviderId: openingOffer?.providerId ?? null,
+    openingOfferType: openingOffer?.monetizationType ?? null,
+    message,
+    openProvider,
+  };
 }

@@ -22,7 +22,10 @@ import {
 import Ionicons from '@react-native-vector-icons/ionicons/static';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useMovieDetailsQuery } from '../hooks/useMovieSearchQuery';
+import {
+  useMovieDetailsQuery,
+  useMovieListImdbRatingQuery,
+} from '../hooks/useMovieSearchQuery';
 import { ExpandableText } from '../shared/ExpandableText';
 import {
   DetailResourceError,
@@ -188,9 +191,7 @@ function LoadedMovieDetail({
           numberOfLines={2}
           style={[
             styles.movieTitle,
-            alternateTitles.length > 0
-              ? styles.movieTitleWithAlternates
-              : null,
+            alternateTitles.length > 0 ? styles.movieTitleWithAlternates : null,
           ]}
         >
           {primaryTitle}
@@ -222,6 +223,7 @@ function LoadedMovieDetail({
           Release Date: {releaseDate}
         </Text>
 
+        <TheaterAvailability movieId={movieId} />
         <MovieImdbReviews />
       </View>
 
@@ -261,6 +263,16 @@ function ReviewsLink({ url }: { url: string }) {
       </Text>
     </Pressable>
   );
+}
+
+// Shares the movie card request that supplies the IMDb rating.
+function TheaterAvailability({ movieId }: { movieId: number }) {
+  const { data } = useMovieListImdbRatingQuery(movieId);
+  return data?.available_in_theaters === true ? (
+    <Text allowFontScaling={false} style={styles.boldMetaText}>
+      In Theaters
+    </Text>
+  ) : null;
 }
 
 function MovieImdbStarRating() {

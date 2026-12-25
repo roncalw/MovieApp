@@ -77,8 +77,9 @@ export function toStoredMovieListItem(movie: movieType): StoredMovieListItem {
     vote_count: movie.vote_count,
     imdb_rating: movie.imdb_rating,
     available_with_subscription: movie.available_with_subscription,
-    available_without_rent_or_purchase:
-      movie.available_without_rent_or_purchase,
+    available_with_ads: movie.available_with_ads,
+    available_in_theaters: movie.available_in_theaters,
+    available_to_rent_or_buy: movie.available_to_rent_or_buy,
   };
 }
 
@@ -100,8 +101,9 @@ export function storedMovieToMovieType(movie: StoredMovieListItem): movieType {
     vote_count: movie.vote_count,
     imdb_rating: movie.imdb_rating,
     available_with_subscription: movie.available_with_subscription,
-    available_without_rent_or_purchase:
-      movie.available_without_rent_or_purchase,
+    available_with_ads: movie.available_with_ads,
+    available_in_theaters: movie.available_in_theaters,
+    available_to_rent_or_buy: movie.available_to_rent_or_buy,
     genreIds: movie.genres ?? [],
     budget: 0,
     revenue: 0,
@@ -118,7 +120,9 @@ export function storedMovieHasCompleteCardData(movie: StoredMovieListItem) {
   return (
     (typeof movie.imdb_rating === 'number' || movie.imdb_rating === null) &&
     typeof movie.available_with_subscription === 'boolean' &&
-    typeof movie.available_without_rent_or_purchase === 'boolean'
+    typeof movie.available_with_ads === 'boolean' &&
+    typeof movie.available_in_theaters === 'boolean' &&
+    typeof movie.available_to_rent_or_buy === 'boolean'
   );
 }
 

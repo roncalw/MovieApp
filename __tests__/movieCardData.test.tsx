@@ -54,7 +54,8 @@ describe('movie card data', () => {
         tmdb_id: 603,
         imdb_rating: 8.7,
         available_with_subscription: true,
-        available_without_rent_or_purchase: true,
+        available_with_ads: true,
+        available_to_rent_or_buy: false,
       }),
     })) as jest.Mock;
 
@@ -62,14 +63,15 @@ describe('movie card data', () => {
       tmdb_id: 603,
       imdb_rating: 8.7,
       available_with_subscription: true,
-      available_without_rent_or_purchase: true,
+      available_with_ads: true,
+      available_to_rent_or_buy: false,
     });
     expect(globalThis.fetch).toHaveBeenCalledWith(
       'https://movieapp-cloudflare.carlo-roncallo.workers.dev/movies/603/card-data',
     );
   });
 
-  test('adds both card answers while preserving IMDb rating order', async () => {
+  test('adds availability flags while preserving IMDb rating order', async () => {
     globalThis.fetch = jest.fn(
       async (_request: string, options: RequestInit) => {
         const requestedMovieIds = JSON.parse(options.body as string)
@@ -82,7 +84,8 @@ describe('movie card data', () => {
               tmdb_id: movieId,
               imdb_rating: movieId === 101 ? 5.5 : 8.2,
               available_with_subscription: movieId !== 101,
-              available_without_rent_or_purchase: movieId === 101,
+              available_with_ads: movieId === 101,
+              available_to_rent_or_buy: movieId !== 101,
             })),
           }),
         };
@@ -99,13 +102,14 @@ describe('movie card data', () => {
       imdb_rating: 8.2,
       vote_average: 8.2,
       available_with_subscription: true,
-      available_without_rent_or_purchase: false,
+      available_with_ads: false,
     });
     expect(movies[1]).toMatchObject({
       imdb_rating: 5.5,
       vote_average: 5.5,
       available_with_subscription: false,
-      available_without_rent_or_purchase: true,
+      available_with_ads: true,
+      available_to_rent_or_buy: false,
     });
     expect(globalThis.fetch).toHaveBeenCalledWith(
       'https://movieapp-cloudflare.carlo-roncallo.workers.dev/movies/card-data/batch',
@@ -129,7 +133,7 @@ describe('movie card data', () => {
               tmdb_id: movieId,
               imdb_rating: movieId / 100,
               available_with_subscription: false,
-              available_without_rent_or_purchase: false,
+              available_with_ads: false,
             })),
           }),
         };
@@ -164,7 +168,8 @@ describe('movie card data', () => {
               tmdb_id: 303,
               imdb_rating: 7.7,
               available_with_subscription: true,
-              available_without_rent_or_purchase: true,
+              available_with_ads: true,
+              available_to_rent_or_buy: false,
             },
           ],
         }),
@@ -199,16 +204,37 @@ describe('movie card data', () => {
   });
 
   test.each([
-    { answer: false, expectedBadgeCount: 1 },
+    { answer: false, paid: true, expectedBadgeCount: 1 },
+    { answer: true, paid: false, theater: true, expectedBadgeCount: 0 },
+    { answer: false, paid: false, theater: true, expectedBadgeCount: 1 },
+    {
+      answer: false,
+      subscription: true,
+      paid: true,
+      theater: true,
+      expectedBadgeCount: 0,
+    },
+    { answer: false, paid: true, theater: true, expectedBadgeCount: 1 },
+    { answer: false, paid: false, expectedBadgeCount: 0 },
+    { answer: false, paid: null, expectedBadgeCount: 0 },
     { answer: true, expectedBadgeCount: 0 },
     { answer: null, expectedBadgeCount: 0 },
     { answer: undefined, expectedBadgeCount: 0 },
   ])(
-    'shows the bag only for a confirmed false answer: $answer',
-    ({ answer, expectedBadgeCount }) => {
+    'shows the bag for theater and paid-only movies (ads $answer, paid $paid)',
+    ({
+      answer,
+      subscription = false,
+      paid = true,
+      theater = false,
+      expectedBadgeCount,
+    }) => {
       const movie = {
         ...makeMovie(303, 'Subscription test'),
-        available_without_rent_or_purchase: answer,
+        available_with_subscription: subscription,
+        available_with_ads: answer,
+        available_to_rent_or_buy: paid,
+        available_in_theaters: theater,
       };
       let component!: TestRenderer.ReactTestRenderer;
 

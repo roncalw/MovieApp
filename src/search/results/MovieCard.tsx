@@ -1,3 +1,7 @@
+import {
+  requiresRentOrBuy,
+  requiresTheaterTicket,
+} from '../../utils/storage/movieAvailability';
 /*
 Step: 7
    * /MovieApp/src/search/results/MovieCard.tsx
@@ -35,7 +39,8 @@ export function MovieCard({
     (movie.original_title ?? '').trim() ||
     'Title unavailable';
   const shouldShowRentOrPurchaseBadge =
-    isPosterRating && movie.available_without_rent_or_purchase === false;
+    isPosterRating &&
+    (requiresTheaterTicket(movie) || requiresRentOrBuy(movie));
 
   return (
     <Pressable
@@ -84,7 +89,11 @@ export function MovieCard({
             testID="rent-or-purchase-required-badge"
             accessible
             accessibilityRole="image"
-            accessibilityLabel="Rental or purchase may be required"
+            accessibilityLabel={
+              movie.available_in_theaters
+                ? 'In Theaters'
+                : 'Rental or purchase may be required'
+            }
             style={styles.rentOrPurchaseRequiredBadge}
           >
             <Ionicons name="bag-handle" size={scaleSize(15)} color="#FFD400" />

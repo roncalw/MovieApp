@@ -7,11 +7,13 @@ import { movieSearchFieldModalStyles as styles } from '../styles/search/movieSea
 export type FavoritesWatchOption =
   | 'Show All'
   | 'Direct Subscriptions'
-  | 'Rent, Buy, or Not Showing';
+  | 'Rent or Buy'
+  | 'In Theaters';
 const options: FavoritesWatchOption[] = [
   'Show All',
   'Direct Subscriptions',
-  'Rent, Buy, or Not Showing',
+  'Rent or Buy',
+  'In Theaters',
 ];
 
 export function FavoritesWatchOptions({

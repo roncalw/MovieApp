@@ -34,7 +34,8 @@ function movie(id: number, imdbRating = 7): movieType {
     vote_count: 0,
     imdb_rating: imdbRating,
     available_with_subscription: true,
-    available_without_rent_or_purchase: true,
+    available_with_ads: true,
+    available_to_rent_or_buy: false,
     genreIds: [],
     budget: 0,
     revenue: 0,
@@ -89,7 +90,8 @@ describe('Favorites and Seen local storage', () => {
     expect(savedData.movies[0]).toMatchObject({
       imdb_rating: 8,
       available_with_subscription: true,
-      available_without_rent_or_purchase: true,
+      available_with_ads: true,
+      available_to_rent_or_buy: false,
     });
   });
 
@@ -108,7 +110,7 @@ describe('Favorites and Seen local storage', () => {
         ...movie(2),
         imdb_rating: undefined,
         available_with_subscription: undefined,
-        available_without_rent_or_purchase: undefined,
+        available_with_ads: undefined,
       }),
     );
     const afterAdd = JSON.parse(

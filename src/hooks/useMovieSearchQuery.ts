@@ -25,7 +25,7 @@ import {
   fetchMovieExternalIds,
   fetchPerson,
   fetchPersonMovieCredits,
-  fetchMovieListImdbRating,
+  fetchMovieCardData,
   fetchMovieVideos,
   fetchMovieWatchProviders,
   fetchMovieLanguages,
@@ -216,7 +216,7 @@ export function useStreamingProviderCatalogQuery(region: string) {
 export function useMovieListImdbRatingQuery(movieId: number | null) {
   return useQuery({
     queryKey: queryKeys.movieListImdbRating(movieId),
-    queryFn: () => fetchMovieListImdbRating(movieId as number),
+    queryFn: () => fetchMovieCardData(movieId as number),
     staleTime: 1000 * 60 * 5,
     enabled: movieId !== null,
   });
