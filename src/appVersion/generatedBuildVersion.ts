@@ -28,13 +28,13 @@
 
 export const INSTALLED_APP_VERSION = {
   "ios": {
-    "versionName": "3.7.1",
-    "buildNumber": "3",
-    "versionCode": 3
+    "versionName": "3.8.1",
+    "buildNumber": "1",
+    "versionCode": 1
   },
   "android": {
-    "versionName": "3.7.1",
-    "buildNumber": "88",
-    "versionCode": 88
+    "versionName": "3.8.1",
+    "buildNumber": "89",
+    "versionCode": 89
   }
 } as const;
