@@ -22,10 +22,7 @@ import {
 import Ionicons from '@react-native-vector-icons/ionicons/static';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  useMovieDetailsQuery,
-  useMovieListImdbRatingQuery,
-} from '../hooks/useMovieSearchQuery';
+import { useMovieDetailsQuery } from '../hooks/useMovieSearchQuery';
 import { ExpandableText } from '../shared/ExpandableText';
 import {
   DetailResourceError,
@@ -36,6 +33,7 @@ import type { MovieDetailProps } from '../types/movie/movieDetailTypes';
 import { colors } from '../styles/colors';
 import { scaleSize } from '../styles/scale';
 import { movieDetailStyles as styles } from '../styles/movie/movieDetailStyles';
+import { MovieRatingLine } from './components/MovieRatingLine';
 import { MovieCreditsRail } from './components/MovieCreditsRail';
 import { MovieDetailInfoSections } from './components/MovieDetailInfoSections';
 import { sortMovieDetailCrew } from './sortMovieDetailCrew';
@@ -213,17 +211,12 @@ function LoadedMovieDetail({
           textStyle={styles.overview}
         />
 
-        {movieRating ? (
-          <Text allowFontScaling={false} style={styles.boldMetaText}>
-            Rated: {movieRating}
-          </Text>
-        ) : null}
+        <MovieRatingLine movieId={movieId} rating={movieRating} />
 
         <Text allowFontScaling={false} style={styles.boldMetaText}>
           Release Date: {releaseDate}
         </Text>
 
-        <TheaterAvailability movieId={movieId} />
         <MovieImdbReviews />
       </View>
 
@@ -263,16 +256,6 @@ function ReviewsLink({ url }: { url: string }) {
       </Text>
     </Pressable>
   );
-}
-
-// Shares the movie card request that supplies the IMDb rating.
-function TheaterAvailability({ movieId }: { movieId: number }) {
-  const { data } = useMovieListImdbRatingQuery(movieId);
-  return data?.available_in_theaters === true ? (
-    <Text allowFontScaling={false} style={styles.boldMetaText}>
-      In Theaters
-    </Text>
-  ) : null;
 }
 
 function MovieImdbStarRating() {
