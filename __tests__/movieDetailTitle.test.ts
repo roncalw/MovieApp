@@ -12,16 +12,26 @@ function createMovie(
 }
 
 describe('Movie Detail title', () => {
-  test('returns a different US title with the current title as an alternate', () => {
-    const movie = createMovie('Good Boy', {
-      titles: [{ iso_3166_1: 'US', title: 'Heel', type: '' }],
-    });
+  test.each([
+    [
+      'The Good, the Bad and the Ugly',
+      'The Good, the Ugly, the Bad',
+      'alternative title',
+    ],
+    ['Focker In-Law', 'Meet the Parents 4', ''],
+  ])(
+    'keeps %s as the heading and shows %s as the AKA',
+    (title, alias, type) => {
+      const movie = createMovie(title, {
+        titles: [{ iso_3166_1: 'US', title: alias, type }],
+      });
 
-    expect(getMovieDetailTitles(movie)).toEqual({
-      primaryTitle: 'Heel',
-      alternateTitles: ['Good Boy'],
-    });
-  });
+      expect(getMovieDetailTitles(movie)).toEqual({
+        primaryTitle: title,
+        alternateTitles: [alias],
+      });
+    },
+  );
 
   test('does not duplicate the title when the US and current titles match', () => {
     const movie = createMovie('Good Boy', {
@@ -45,7 +55,7 @@ describe('Movie Detail title', () => {
     });
   });
 
-  test('prefers the normal US title over a labelled working title', () => {
+  test('prefers an unlabelled US alias over a working title on the AKA line', () => {
     const movie = createMovie('Current Title', {
       titles: [
         { iso_3166_1: 'US', title: 'Old Working Name', type: 'working title' },
@@ -54,8 +64,8 @@ describe('Movie Detail title', () => {
     });
 
     expect(getMovieDetailTitles(movie)).toEqual({
-      primaryTitle: 'US Release Name',
-      alternateTitles: ['Current Title'],
+      primaryTitle: 'Current Title',
+      alternateTitles: ['US Release Name'],
     });
   });
 });

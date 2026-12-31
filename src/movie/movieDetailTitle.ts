@@ -4,40 +4,29 @@ function normalizeTitleForComparison(title: string) {
   return title.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
 }
 
-/**
- * Builds the title shown on Movie Detail without changing the movie's stored
- * title. TMDB lists country-specific names under alternative_titles. An
- * unlabelled US entry is preferred because labelled entries can be working or
- * festival titles rather than the normal US release title.
- */
 export type MovieDetailTitles = {
   primaryTitle: string;
   alternateTitles: string[];
 };
 
 export function getMovieDetailTitles(movie: movieType): MovieDetailTitles {
-  const currentTitle = movie.title;
+  // TMDB's localized title is the heading. A US alternate can be a
+  // working title or series name even when its type is blank.
+  const primaryTitle = movie.title;
   const usTitles = (movie.alternative_titles?.titles ?? []).filter(
-    alternativeTitle =>
-      alternativeTitle.iso_3166_1.toUpperCase() === 'US' &&
-      alternativeTitle.title.trim().length > 0,
+    entry => entry.iso_3166_1.toUpperCase() === 'US' && entry.title.trim(),
   );
-  const usTitleEntry =
-    usTitles.find(alternativeTitle => alternativeTitle.type.trim() === '') ??
-    usTitles[0];
+  const alternate = (
+    usTitles.find(entry => entry.type.trim() === '') ?? usTitles[0]
+  )?.title.trim();
 
-  if (!usTitleEntry) {
-    return { primaryTitle: currentTitle, alternateTitles: [] };
-  }
-
-  const usTitle = usTitleEntry.title.trim();
-
-  if (
-    normalizeTitleForComparison(usTitle) ===
-    normalizeTitleForComparison(currentTitle)
-  ) {
-    return { primaryTitle: currentTitle, alternateTitles: [] };
-  }
-
-  return { primaryTitle: usTitle, alternateTitles: [currentTitle] };
+  return {
+    primaryTitle,
+    alternateTitles:
+      alternate &&
+      normalizeTitleForComparison(alternate) !==
+        normalizeTitleForComparison(primaryTitle)
+        ? [alternate]
+        : [],
+  };
 }
