@@ -33,6 +33,19 @@ target 'MovieApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # AsyncStorage's privacy bundle keeps its podspec's iOS 13 minimum,
+    # which Xcode 27 rejects. Match React Native's minimum on every install.
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'AsyncStorage-AsyncStorage_resources'
+
+      target.build_configurations.each do |config|
+        minimum = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if minimum && Gem::Version.new(minimum) < Gem::Version.new(min_ios_version_supported)
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
   end
 end
 
