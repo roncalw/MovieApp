@@ -279,10 +279,23 @@ export function MovieSearchScreen() {
     isLoading,
     isError,
     error,
+    refetch,
+    isFetching,
+    isFetchNextPageError,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useMovieSearchQuery(submittedParams, hasActiveSubmittedSearch);
+
+  function retrySearch() {
+    // A failed load-more request still has a valid cursor. Reuse it so a
+    // retry does not download every successful page again.
+    if (isFetchNextPageError) {
+      void fetchNextPage({ cancelRefetch: false });
+    } else {
+      void refetch({ cancelRefetch: false });
+    }
+  }
 
   const refreshActiveSearch = useCallback(async () => {
     if (!hasActiveSubmittedSearch) {
@@ -374,7 +387,8 @@ export function MovieSearchScreen() {
       hasActiveSubmittedSearch &&
       excludeSeenMovies &&
       hasNextPage &&
-      !isFetchingNextPage &&
+      !isError &&
+      !isFetching &&
       movies.length > 0 &&
       visibleMovies.length < MIN_VISIBLE_FILTERED_RESULTS;
 
@@ -386,7 +400,8 @@ export function MovieSearchScreen() {
     fetchNextPage,
     hasActiveSubmittedSearch,
     hasNextPage,
-    isFetchingNextPage,
+    isError,
+    isFetching,
     movies.length,
     visibleMovies.length,
   ]);
@@ -422,7 +437,7 @@ export function MovieSearchScreen() {
   const searchErrorMessage =
     error instanceof Error ? error.message : 'Unknown error';
   const searchFeedback =
-    hasActiveSubmittedSearch && isLoading ? (
+    hasActiveSubmittedSearch && (isLoading || (isError && isFetching)) ? (
       <View style={styles.centered}>
         <ActivityIndicator size="large" />
         <Text allowFontScaling={false} style={styles.message}>
@@ -439,10 +454,10 @@ export function MovieSearchScreen() {
         </Text>
         <View style={styles.errorActions}>
           <Pressable
-            onPress={resetSearchScreen}
+            onPress={retrySearch}
             style={styles.errorPrimaryButton}
             accessibilityRole="button"
-            accessibilityLabel="Return to movie search filters"
+            accessibilityLabel="Try Again"
           >
             <Text
               allowFontScaling={false}
@@ -478,7 +493,7 @@ export function MovieSearchScreen() {
       imageRefreshGeneration={imageRefreshGeneration}
       onMoviePress={openMovieDetail}
       onEndReached={hasActiveSubmittedSearch ? fetchNextPage : undefined}
-      hasNextPage={hasActiveSubmittedSearch && hasNextPage}
+      hasNextPage={hasActiveSubmittedSearch && !isError && hasNextPage}
       isFetchingNextPage={hasActiveSubmittedSearch && isFetchingNextPage}
       {...resultListGestureHandlers}
       {...pageRefresh}

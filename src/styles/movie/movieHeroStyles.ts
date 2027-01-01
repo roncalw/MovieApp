@@ -14,7 +14,9 @@ export const movieHeroStyles = StyleSheet.create({
     minHeight: scaleSize(326),
   },
   heroBackgroundImage: {
-    opacity: 1,
+    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
   },
   heroScrim: {
     minHeight: scaleSize(326),

@@ -68,10 +68,8 @@ export function SearchByMovieTitleScreen() {
 
   const [draftTitle, setDraftTitle] = useState('');
   const [submittedTitle, setSubmittedTitle] = useState('');
-  const { data, isLoading, isError, error } = useMovieTitleSearchQuery(
-    submittedTitle,
-    submittedTitle.length > 0,
-  );
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useMovieTitleSearchQuery(submittedTitle, submittedTitle.length > 0);
   const loadedTitleSearchMovies = useMemo(
     () => data?.pages.flatMap(page => page.movies) ?? [],
     [data],
@@ -122,7 +120,7 @@ export function SearchByMovieTitleScreen() {
     },
     [openMovieDetail],
   );
-  const isLoadingResults = isLoading;
+  const isLoadingResults = isLoading || (isError && isFetching);
   const searchFeedback = isLoadingResults ? (
     <View style={styles.centered}>
       <ActivityIndicator size="large" />
@@ -140,10 +138,12 @@ export function SearchByMovieTitleScreen() {
       </Text>
       <View style={styles.errorActions}>
         <Pressable
-          onPress={handleClearTitle}
+          onPress={() => {
+            void refetch({ cancelRefetch: false });
+          }}
           style={styles.errorPrimaryButton}
           accessibilityRole="button"
-          accessibilityLabel="Return to movie title search"
+          accessibilityLabel="Try Again"
         >
           <Text allowFontScaling={false} style={styles.errorPrimaryButtonText}>
             Try Again

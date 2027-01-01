@@ -11,13 +11,7 @@
  *    back to MovieDetail through onRetryImdbRating.
  */
 import React from 'react';
-import {
-  Image,
-  ImageBackground,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons/static';
 import type { ImdbWebsiteRatingScrapeStatus } from '../../types/tmdb/tmdbApiTypes';
 import type { movieType } from '../../types/movie/MovieTypes';
@@ -48,12 +42,14 @@ export function MovieHero({
   const missingImdbCopy = getMissingImdbCopy(imdbRefreshStatus);
 
   return (
-    <ImageBackground
-      source={imageAssets.cinemaMenu}
-      style={styles.heroBackground}
-      imageStyle={styles.heroBackgroundImage}
-      resizeMode="repeat"
-    >
+    <View style={styles.heroBackground} accessibilityIgnoresInvertColors>
+      <Image
+        source={imageAssets.cinemaMenu}
+        style={styles.heroBackgroundImage}
+        resizeMode="repeat"
+        accessible={false}
+        pointerEvents="none"
+      />
       <View style={styles.heroScrim}>
         {onBackPress ? (
           <Pressable
@@ -112,7 +108,7 @@ export function MovieHero({
           ) : null}
         </Pressable>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 
