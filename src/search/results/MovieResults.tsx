@@ -129,15 +129,15 @@ export function MovieResults({
           styles.listContent,
           isPosterGrid ? styles.posterGridContent : null,
         ]}
-        ListHeaderComponent={ListHeaderComponent}
+        ListHeaderComponent={ListHeaderComponent ?? undefined}
         ListHeaderComponentStyle={ListHeaderComponentStyle}
-        ListEmptyComponent={ListEmptyComponent}
+        ListEmptyComponent={ListEmptyComponent ?? undefined}
         ListFooterComponent={
           isFetchingNextPage ? (
             <View style={styles.footer}>
               <ActivityIndicator size="small" />
             </View>
-          ) : null
+          ) : undefined
         }
         onEndReached={() => {
           if (hasNextPage && !isFetchingNextPage) {

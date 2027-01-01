@@ -1,4 +1,5 @@
 module.exports = {
-  preset: 'react-native',
-  testPathIgnorePatterns: ['/node_modules/', '/.legacy_code/'],
+  preset: '@react-native/jest-preset',
+  testPathIgnorePatterns: ['/node_modules/'],
+  modulePathIgnorePatterns: ['<rootDir>/\\.legacy_code/'],
 };

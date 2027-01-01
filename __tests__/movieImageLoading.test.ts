@@ -6,12 +6,7 @@ import {
 } from '../src/utils/movieImageLoading';
 
 describe('movie image preparation', () => {
-  const originalQueryCache = Image.queryCache;
-  const originalPrefetch = Image.prefetch;
-
   afterEach(() => {
-    Image.queryCache = originalQueryCache;
-    Image.prefetch = originalPrefetch;
     jest.useRealTimers();
     jest.restoreAllMocks();
   });
@@ -36,10 +31,10 @@ describe('movie image preparation', () => {
   });
 
   test('prefetches only uncached URLs and reports failures without blocking', async () => {
-    Image.queryCache = jest.fn(async () => ({
-      'https://image.tmdb.org/t/p/w500/cached.jpg': 'disk' as const,
-    }));
-    Image.prefetch = jest.fn(async uri => !uri.endsWith('/failed.jpg'));
+    jest.spyOn(Image, 'queryCache').mockResolvedValue({
+      'https://image.tmdb.org/t/p/w500/cached.jpg': 'disk',
+    });
+    jest.spyOn(Image, 'prefetch').mockImplementation(async uri => !uri.endsWith('/failed.jpg'));
     jest.spyOn(console, 'info').mockImplementation(() => undefined);
 
     const result = await prepareMovieImageUris([
@@ -67,8 +62,8 @@ describe('movie image preparation', () => {
       'https://image.tmdb.org/t/p/w500/popular-only.jpg';
     const horrorOnlyUri =
       'https://image.tmdb.org/t/p/w500/horror-only.jpg';
-    Image.queryCache = jest.fn(async () => ({}));
-    Image.prefetch = jest.fn(async () => true);
+    jest.spyOn(Image, 'queryCache').mockResolvedValue({});
+    jest.spyOn(Image, 'prefetch').mockResolvedValue(true);
 
     const [popularPreparation, horrorPreparation] = await Promise.all([
       prepareMovieImageUris([sharedUri, popularOnlyUri]),
@@ -103,8 +98,8 @@ describe('movie image preparation', () => {
 
   test('shares one failed download while reporting it to every category', async () => {
     const sharedUri = 'https://image.tmdb.org/t/p/w500/shared-failure.jpg';
-    Image.queryCache = jest.fn(async () => ({}));
-    Image.prefetch = jest.fn(async () => false);
+    jest.spyOn(Image, 'queryCache').mockResolvedValue({});
+    jest.spyOn(Image, 'prefetch').mockResolvedValue(false);
     jest.spyOn(console, 'info').mockImplementation(() => undefined);
 
     const [firstPreparation, secondPreparation] = await Promise.all([
@@ -120,8 +115,10 @@ describe('movie image preparation', () => {
 
   test('returns after the safety timeout when native prefetch never settles', async () => {
     jest.useFakeTimers();
-    Image.queryCache = jest.fn(async () => ({}));
-    Image.prefetch = jest.fn(() => new Promise<boolean>(() => undefined));
+    jest.spyOn(Image, 'queryCache').mockResolvedValue({});
+    const prefetch = jest.spyOn(Image, 'prefetch')
+      .mockImplementationOnce(() => new Promise<boolean>(() => undefined))
+      .mockResolvedValue(true);
     jest.spyOn(console, 'info').mockImplementation(() => undefined);
 
     const preparation = prepareMovieImageUris(
@@ -141,7 +138,7 @@ describe('movie image preparation', () => {
 
     // The timed-out native promise cannot be cancelled, but it must not remain
     // registered forever and prevent a later explicit retry of the same URL.
-    Image.prefetch = jest.fn(async () => true);
+    prefetch.mockClear();
 
     await expect(
       prepareMovieImageUris([

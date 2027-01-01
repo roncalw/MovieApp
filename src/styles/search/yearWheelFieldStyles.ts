@@ -62,7 +62,7 @@ export const yearWheelFieldStyles = StyleSheet.create({
     paddingHorizontal: scaleSize(20),
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: colors.modalBackdrop,
   },
   anchoredDateBackdrop: {

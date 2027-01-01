@@ -51,7 +51,7 @@ export const movieSearchFieldSharedStyles = StyleSheet.create({
     paddingHorizontal: scaleSize(12),
   },
   modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'transparent',
   },
   selectionModalCard: {

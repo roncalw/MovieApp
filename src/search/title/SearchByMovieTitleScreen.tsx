@@ -40,7 +40,7 @@ export function SearchByMovieTitleScreen() {
   const navigation = useNavigation<DrawerNavigationProp<AppDrawerParamList>>();
   const { openMovieDetail } = useDetailNavigation();
   const route = useRoute<RouteProp<AppDrawerParamList, 'SearchByMovieTitle'>>();
-  const titleInputRef = useRef<TextInput>(null);
+  const titleInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const returningFromDetailRef = useRef(false);
   const focusFrameRef = useRef<number | null>(null);
   const focusTitleInput = useCallback(() => {

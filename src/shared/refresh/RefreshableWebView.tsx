@@ -17,6 +17,8 @@ import React, {
 import {
   ActivityIndicator,
   Animated,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   PanResponder,
   StyleSheet,
   View,
@@ -112,7 +114,7 @@ export function RefreshableWebView({
     [insets.top, pullOffset, refreshing, resetPullOffset],
   );
 
-  const handleScroll: NonNullable<WebViewProps['onScroll']> = event => {
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
     onScroll?.(event);
   };

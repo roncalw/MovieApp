@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native-date-picker/package.json b/node_modules/react-native-date-picker/package.json
-index ff398a1..5f6307a 100644
+index 469386d..e482d02 100644
 --- a/node_modules/react-native-date-picker/package.json
 +++ b/node_modules/react-native-date-picker/package.json
 @@ -67,13 +67,6 @@
@@ -17,6 +17,29 @@ index ff398a1..5f6307a 100644
 +    "ios": {}
    }
  }
+diff --git a/node_modules/react-native-date-picker/ios/DatePicker.m b/node_modules/react-native-date-picker/ios/DatePicker.m
+index e747f3f..b5d891c 100644
+--- a/node_modules/react-native-date-picker/ios/DatePicker.m
++++ b/node_modules/react-native-date-picker/ios/DatePicker.m
+@@ -4,13 +4,13 @@
+  * This source code is licensed under the MIT license found in the
+  * LICENSE file in the root directory of this source tree.
+  */
+-#import "RCTComponent.h"
++#import <React/RCTComponent.h>
+ #import "DatePicker.h"
+
+-#import "RCTUtils.h"
+-#import "UIView+React.h"
+-#import "RCTConvert.h"
+-#import "RCTView.h"
++#import <React/RCTUtils.h>
++#import <React/UIView+React.h>
++#import <React/RCTConvert.h>
++#import <React/RCTView.h>
+
+ @interface DatePicker ()
+
 diff --git a/node_modules/react-native-date-picker/ios/RNDatePicker.h b/node_modules/react-native-date-picker/ios/RNDatePicker.h
 index 480746e..9c6fa8f 100644
 --- a/node_modules/react-native-date-picker/ios/RNDatePicker.h
@@ -39,16 +62,16 @@ index 480746e..9c6fa8f 100644
 -#else
  #import "DatePicker.h"
  #import <UIKit/UIKit.h>
- 
+
 @@ -20,6 +5,3 @@ NS_ASSUME_NONNULL_END
- 
- 
+
+
  @end
 -
 -#endif
 -
 diff --git a/node_modules/react-native-date-picker/ios/RNDatePicker.mm b/node_modules/react-native-date-picker/ios/RNDatePicker.mm
-index 7ec2dd2..01ed8d4 100644
+index 7ec2dd2..e92a006 100644
 --- a/node_modules/react-native-date-picker/ios/RNDatePicker.mm
 +++ b/node_modules/react-native-date-picker/ios/RNDatePicker.mm
 @@ -1,30 +1,12 @@
@@ -66,26 +89,29 @@ index 7ec2dd2..01ed8d4 100644
 -using namespace facebook::react;
 -
 -#else
- #import "RCTUtils.h"
- #import "UIView+React.h"
- #import "RCTComponent.h"
+-#import "RCTUtils.h"
+-#import "UIView+React.h"
+-#import "RCTComponent.h"
 -#endif
- 
- 
++#import <React/RCTUtils.h>
++#import <React/UIView+React.h>
++#import <React/RCTComponent.h>
+
+
  #import "DatePicker.h"
- 
- 
+
+
 -#ifdef RCT_NEW_ARCH_ENABLED
 -@interface RNDatePicker () <RCTRNDatePickerViewProtocol>
 -@end
 -#else
  @interface RNDatePicker ()
- 
+
  @property (nonatomic, copy) RCTBubblingEventBlock onChange;
 @@ -32,50 +14,10 @@ @interface RNDatePicker ()
- 
+
  @end
- 
+
 -#endif
 -
  @implementation RNDatePicker {
@@ -94,7 +120,7 @@ index 7ec2dd2..01ed8d4 100644
 -    UILabel *_label;
      NSInteger _reactMinuteInterval;
  }
- 
+
 -#ifdef RCT_NEW_ARCH_ENABLED
 -+ (ComponentDescriptorProvider)componentDescriptorProvider
 -{
@@ -138,10 +164,10 @@ index 7ec2dd2..01ed8d4 100644
      return self;
  }
 -#endif
- 
- 
+
+
  RCT_NOT_IMPLEMENTED(- (instancetype)initWithCoder:(NSCoder *)aDecoder)
- 
+
 -#ifdef RCT_NEW_ARCH_ENABLED
 -- (void)setContentView:(UIView *)contentView
 -{
@@ -228,21 +254,30 @@ index 7ec2dd2..01ed8d4 100644
 -  // We need to set minuteInterval after setting datePickerMode, otherwise minuteInterval is invalid in time mode.
    self.minuteInterval = _reactMinuteInterval;
  }
- 
+
 @@ -187,7 +51,5 @@ - (void)setMinuteInterval:(NSInteger)minuteInterval
    _reactMinuteInterval = minuteInterval;
  }
- 
+
 -#endif
 -
- 
+
  @end
 diff --git a/node_modules/react-native-date-picker/ios/RNDatePickerManager.mm b/node_modules/react-native-date-picker/ios/RNDatePickerManager.mm
-index da42873..25c449d 100644
+index da42873..7df0d26 100644
 --- a/node_modules/react-native-date-picker/ios/RNDatePickerManager.mm
 +++ b/node_modules/react-native-date-picker/ios/RNDatePickerManager.mm
+@@ -3,7 +3,7 @@
+ #import <React/RCTViewManager.h>
+
+ #import "RNDatePickerManager.h"
+-#import "RCTConvert.h"
++#import <React/RCTConvert.h>
+ #import "DatePicker.h"
+ #import "RNDatePicker.h"
+
 @@ -32,8 +32,8 @@ @implementation RNDatePickerManager
- 
+
  - (NSDate *)convertToNSDate:(id)input {
      if (!input) return nil;
 -    std::string isoString = [input UTF8String];
@@ -253,9 +288,9 @@ index da42873..25c449d 100644
      isoFormatter.formatOptions = NSISO8601DateFormatWithInternetDateTime | NSISO8601DateFormatWithFractionalSeconds;
      NSDate *date = [isoFormatter dateFromString:nsString];
 @@ -236,4 +236,3 @@ - (double) getPickerHeight :(UIView *) alertView
- 
+
  @end
- 
+
 -
 diff --git a/node_modules/react-native-date-picker/src/DatePickerIOS.js b/node_modules/react-native-date-picker/src/DatePickerIOS.js
 index 987cbca..c417646 100644
@@ -264,7 +299,7 @@ index 987cbca..c417646 100644
 @@ -28,13 +28,26 @@ export const DatePickerIOS = (props) => {
      theme: props.theme ? props.theme : 'auto',
    }
- 
+
 +  const inlineProps = {
 +    date: modifiedProps.date,
 +    locale: modifiedProps.locale,
@@ -279,9 +314,9 @@ index 987cbca..c417646 100644
 +  }
 +
    useModal({ props: modifiedProps, id: undefined })
- 
+
    if (props.modal) return null
- 
+
    return (
      <NativeComponent
 -      {...modifiedProps}
@@ -289,3 +324,16 @@ index 987cbca..c417646 100644
        onStartShouldSetResponder={() => true}
        onResponderTerminationRequest={() => false}
      />
+diff --git a/node_modules/react-native-date-picker/android/build.gradle b/node_modules/react-native-date-picker/android/build.gradle
+index b2803c4..ea10692 100644
+--- a/node_modules/react-native-date-picker/android/build.gradle
++++ b/node_modules/react-native-date-picker/android/build.gradle
+@@ -51,7 +51,7 @@ android {
+     buildTypes {
+         release {
+             minifyEnabled false
+-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
++            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+         }
+     }
+ }

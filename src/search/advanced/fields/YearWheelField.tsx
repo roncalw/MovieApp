@@ -46,7 +46,7 @@ export function YearWheelField({
   const [anchoredModalTop, setAnchoredModalTop] = useState(scaleSize(96));
   const [anchoredModalLeft, setAnchoredModalLeft] = useState(scaleSize(16));
   const isAnchoredDate = variant === 'anchoredDate';
-  const anchorRef = useRef<View>(null);
+  const anchorRef = useRef<React.ComponentRef<typeof View>>(null);
   const { width: windowWidth } = useWindowDimensions();
   const anchoredModalWidth = scaleSize(320);
   const anchoredPickerWidth = anchoredModalWidth - scaleSize(28);
