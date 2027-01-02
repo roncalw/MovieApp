@@ -461,7 +461,7 @@ test('Favorites filters availability without changing storage and resets on retu
   act(() =>
     component.root
       .findByType(FavoritesWatchOptions)
-      .props.onChange('Direct Subscriptions'),
+      .props.onChange('Subscriptions'),
   );
   expect(visibleIds()).toEqual([1, 5]);
   expect(saveRefreshedStoredMovieList).not.toHaveBeenCalled();
@@ -474,7 +474,7 @@ test('Favorites filters availability without changing storage and resets on retu
   act(() => component.unmount());
 });
 
-test.each(['Rent or Buy', 'Direct Subscriptions'] as const)(
+test.each(['Rent or Buy', 'Subscriptions'] as const)(
   'pull-to-refresh resets %s before the refresh finishes',
   async option => {
     const savedMovies = [
@@ -566,7 +566,7 @@ test('returning from Movie Detail preserves the Favorites filter and visible lis
   act(() =>
     component.root
       .findByType(FavoritesWatchOptions)
-      .props.onChange('Direct Subscriptions'),
+      .props.onChange('Subscriptions'),
   );
   const results = () =>
     component.root.findByProps({ testID: 'stored-movie-results' });
@@ -575,7 +575,7 @@ test('returning from Movie Detail preserves the Favorites filter and visible lis
   act(() => cleanup?.());
   const detailReturnCleanup = await runCurrentFocusEffect();
   expect(component.root.findByType(FavoritesWatchOptions).props.value).toBe(
-    'Direct Subscriptions',
+    'Subscriptions',
   );
   expect(results().props.movies).toBe(filteredMovies);
   act(() => detailReturnCleanup?.());

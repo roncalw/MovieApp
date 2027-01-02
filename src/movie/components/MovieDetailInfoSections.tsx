@@ -171,7 +171,7 @@ function StreamingSection({
         <>
           <WatchProviderCategory
             catalog={providerCatalog}
-            label="Free (With Ads):"
+            label="Free Subscriptions (With Ads)"
             monetizationType="ads"
             providers={providers?.ads}
             streamingLaunch={streamingLaunch}
@@ -179,7 +179,7 @@ function StreamingSection({
           <WatchProviderCategory
             catalog={providerCatalog}
             groupSubscriptions
-            label="Direct Subscriptions"
+            label="Paid Subscriptions"
             monetizationType="flatrate"
             providers={providers?.flatrate}
             streamingLaunch={streamingLaunch}

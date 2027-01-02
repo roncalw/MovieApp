@@ -57,7 +57,7 @@ export function StoredMovieListScreen({
       !isFavorites || watchOption === 'Show All'
         ? movies
         : movies.filter(movie =>
-            watchOption === 'Direct Subscriptions'
+            watchOption === 'Subscriptions'
               ? movie.available_with_subscription === true ||
                 movie.available_with_ads === true
               : watchOption === 'In Theaters'

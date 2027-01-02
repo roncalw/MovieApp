@@ -165,7 +165,8 @@ test('keeps provider rows visible without gray actions until routing arrives', a
   });
 
   const text = tree!.root.findAllByType(Text).map(node => node.props.children);
-  expect(text).toContain('Direct Subscriptions');
+  expect(text).toContain('Free Subscriptions (With Ads)');
+  expect(text).toContain('Paid Subscriptions');
   expect(text).toContain('Buy:');
   expect(text[text.indexOf('Buy:') + 1]).toBe('(Not available)');
   expect(text.filter(value => value === 'AMC+')).toHaveLength(2);
